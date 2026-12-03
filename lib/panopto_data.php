@@ -1123,7 +1123,14 @@ class panopto_data {
             // Include the current course (if set). The user may not be
             // enrolled on this course, but may have viewer, creator or
             // publisher roles if they're enrolled in a parent category.
-            if (isset($this->moodlecourseid)) {
+            if (
+                isset($this->moodlecourseid) &&
+                has_capability(
+                    'moodle/course:view',
+                    context_course::instance($this->moodlecourseid)->get_parent_context(),
+                    $userid
+                )
+            ) {
                 $currentcourses[$this->moodlecourseid] = (object)['id' => $this->moodlecourseid];
             }
 
