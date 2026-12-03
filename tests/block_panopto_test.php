@@ -141,7 +141,7 @@ final class block_panopto_test extends \advanced_testcase {
      * @dataProvider restricted_provision_permissions
      * @covers \block_panopto_edit_form::specific_definition
      * @covers \block_panopto_edit_form::validation
-     * @covers ::instance_config_save
+     * @covers \block_panopto::instance_config_save
      */
     public function test_restricted_teacher_cannot_select_or_save_a_folder(int $permission): void {
         global $CFG, $DB;
