@@ -527,5 +527,32 @@ function xmldb_block_panopto_upgrade($oldversion = 0) {
         upgrade_block_savepoint(true, 2026092100, 'panopto');
     }
 
+    if ($oldversion < 2026111000.01) {
+        // A course must link to a single Panopto folder, so make the moodleid index unique.
+        // Duplicate rows cannot be resolved automatically, as only an admin can tell which
+        // folder is the right one, so stop and list the affected courses instead.
+        $duplicates = $DB->get_fieldset_sql(
+            'SELECT moodleid FROM {block_panopto_foldermap} GROUP BY moodleid HAVING COUNT(*) > 1 ORDER BY moodleid'
+        );
+
+        if (!empty($duplicates)) {
+            throw new moodle_exception('foldermap_duplicate_courses', 'block_panopto', '', implode(', ', $duplicates));
+        }
+
+        $table = new xmldb_table('block_panopto_foldermap');
+
+        // Indexes are matched by their columns, so this finds the existing non-unique index.
+        $oldindex = new xmldb_index('mdl_blocpanofold_moo_ix', XMLDB_INDEX_NOTUNIQUE, ['moodleid']);
+        if ($dbman->index_exists($table, $oldindex)) {
+            $dbman->drop_index($table, $oldindex);
+        }
+
+        $newindex = new xmldb_index('mdl_blocpanofold_moo_ix', XMLDB_INDEX_UNIQUE, ['moodleid']);
+        $dbman->add_index($table, $newindex);
+
+        // Panopto savepoint reached.
+        upgrade_block_savepoint(true, 2026111000.01, 'panopto');
+    }
+
     return true;
 }
